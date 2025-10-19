@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Samuel Bissou — Interactive Resume</title>
+  <meta name="description" content="Interactive resume / ePortfolio — blue & green professional design. Single HTML file.">
+
+  <!-- ===========================
+       Styles (single-file)
+       =========================== -->
+  <style>
+    :root{
+      --bg: #f6fbff;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --primary-blue: #0b63d1;
+      --accent-green: #0db27a;
+      --accent-green-2: #0aa46a;
+      --glass: rgba(255,255,255,0.6);
+      --border: rgba(11,99,209,0.08);
+      --shadow: 0 6px 20px rgba(8,30,60,0.08);
+      --radius: 12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: light;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,var(--bg), #eaf6f0 120%);
+      padding:28px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:#0f1724;
+      line-height:1.45;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:24px;
+      align-items:start;
+    }
+
+    /* Left column (summary) */
+    .sidebar{
+      background:linear-gradient(180deg,var(--card), #f7feff);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:var(--shadow);
+      position:sticky;
+      top:28px;
+      height: fit-content;
+    }
+
+    .avatar{
+      width:86px;
+      height:86px;
+      border-radius:14px;
+      background:linear-gradient(135deg,var(--primary-blue),var(--accent-green));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      font-size:32px;
+      margin-bottom:12px;
+      box-shadow:0 6px 18px rgba(11,99,209,0.12);
+    }
+
+    .name{
+      font-size:20px;
+      font-weight:700;
+      margin:0;
+      letter-spacing:0.1px;
+    }
+    .subtitle{
+      margin:6px 0 14px 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .contact-list{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:6px;
+    }
+    .chip{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      background:linear-gradient(90deg,rgba(11,99,209,0.05),rgba(13,178,122,0.03));
+      font-size:13px;
+      color:#06304d;
+      border:1px solid rgba(9,49,82,0.03);
+    }
+
+    .hire-btn{
+      display:inline-block;
+      margin-top:14px;
+      background:linear-gradient(90deg,var(--primary-blue),var(--accent-green));
+      color:white;
+      padding:10px 14px;
+      border-radius:10px;
+      text-decoration:none;
+      font-weight:600;
+      box-shadow:0 6px 18px rgba(13,178,122,0.12);
+      border:none;
+      cursor:pointer;
+    }
+
+    /* Right content */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:12px;
+    }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .tab{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      color:var(--muted);
+      font-weight:600;
+      font-size:13px;
+    }
+    .tab.active{
+      color:white;
+      background:linear-gradient(90deg,var(--primary-blue),var(--accent-green-2));
+      box-shadow:0 8px 22px rgba(11,99,209,0.12);
+      border-color:transparent;
+    }
+
+    /* Sections */
+    section.resume-section{
+      margin-bottom:20px;
+    }
+
+    h2.section-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin:0 0 12px 0;
+      font-size:16px;
+    }
+
+    /* Experience list */
+    .exp-list{display:flex;flex-direction:column;gap:12px}
+    .exp-item{
+      border-radius:10px;
+      padding:12px;
+      background:linear-gradient(180deg,#ffffff, #fbfdff);
+      border:1px solid rgba(11,99,209,0.04);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .exp-item:hover{transform:translateY(-4px); box-shadow:0 12px 30px rgba(11,99,209,0.06)}
+    .exp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .exp-company{font-weight:700}
+    .exp-role{color:var(--muted); font-size:13px}
+    .exp-dates{font-size:13px;color:var(--muted)}
+    .exp-desc{margin-top:8px;color:#172033;font-size:14px}
+    .exp-bullets{margin:8px 0 0 16px;color:#172033}
+
+    /* Collapsible arrow */
+    .toggle-btn{
+      border:0;
+      background:transparent;
+      cursor:pointer;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:600;
+    }
+    .arrow{transition:transform .25s ease}
+
+    .collapsed .arrow{transform:rotate(0deg)}
+    .expanded .arrow{transform:rotate(90deg)}
+
+    /* Projects */
+    .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .project-card{
+      padding:12px;border-radius:10px;border:1px solid rgba(11,99,209,0.06);
+      background:linear-gradient(180deg,#fff,#fcffff);
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .project-title{font-weight:700}
+    .project-tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{
+      font-size:12px;padding:6px 8px;border-radius:999px;background:rgba(13,178,122,0.08);color:var(--accent-green-2);
+      border:1px solid rgba(13,178,122,0.08);
+    }
+
+    /* Skills */
+    .skill{
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .skill-row{display:flex;justify-content:space-between;align-items:center}
+    .skill-name{font-weight:600}
+    .skill-bar{
+      height:12px;border-radius:8px;background:linear-gradient(90deg,rgba(11,99,209,0.06),rgba(13,178,122,0.03));
+      overflow:hidden;border:1px solid rgba(11,99,209,0.04)
+    }
+    .skill-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--primary-blue),var(--accent-green));
+      border-radius:8px;
+      transition:width 900ms cubic-bezier(.2,.9,.3,1);
+    }
+
+    /* Contact form */
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .input,textarea{padding:10px;border-radius:8px;border:1px solid rgba(11,99,209,0.08);background:#fff;font-size:14px;width:100%}
+    textarea{min-height:100px;resize:vertical}
+
+    /* Footer controls */
+    .utility{
+      display:flex;gap:8px;align-items:center;
+    }
+    .btn{
+      border:0;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,#eef6ff,#f0fff5);cursor:pointer;font-weight:700;
+      color:#07304a;border:1px solid rgba(11,99,209,0.06)
+    }
+
+    /* Responsive adjustments */
+    @media (max-width:960px){
+      .container{grid-template-columns:1fr; padding:12px}
+      .sidebar{position:static}
+    }
+
+    /* Print styles */
+    @media print{
+      body{background:white;padding:0}
+      .container{max-width:100%;grid-template-columns:1fr 2fr}
+      .tab,.hire-btn,.btn{display:none}
+      .card,.sidebar{box-shadow:none;border:none}
+    }
+  </style>
+</head>
+<body>
+  <main class="container" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar card" aria-labelledby="profile-name">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="avatar" aria-hidden="true">SB</div>
+        <div>
+          <h1 id="profile-name" class="name">Samuel Bissou</h1>
+          <div class="subtitle">Cybersecurity Engineer • AI & Cloud Enthusiast</div>
+        </div>
+      </div>
+
+      <div class="contact-list" aria-label="Contact">
+        <div class="chip">📍 Chicago, IL</div>
+        <div class="chip">✉️ samuel@example.com</div>
+        <div class="chip">🔗 github.com/sbissou</div>
+        <div class="chip">🔗 linkedin.com/in/sbissou</div>
+      </div>
+
+      <button class="hire-btn" id="printBtn" title="Print or save as PDF">Download / Save as PDF</button>
+
+      <hr style="margin:14px 0;border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(11,99,209,0.06),transparent)">
+
+      <div>
+        <h3 style="margin:0 0 6px 0;font-size:13px;color:var(--muted)">Professional Summary</h3>
+        <p style="margin:0;color:#162033;font-size:14px">
+          Results-driven cybersecurity engineer with experience securing cloud infrastructure, building detection pipelines, and integrating AI-powered automation into SOC workflows. Passionate about mentoring and practical security engineering.
+        </p>
+      </div>
+
+      <hr style="margin:14px 0;border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(11,99,209,0.06),transparent)">
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="downloadJsonBtn" title="Export resume as JSON">Export JSON</button>
+        <button class="btn" id="themeToggle">Toggle Theme</button>
+      </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <div>
+      <div class="card">
+        <div class="controls" role="tablist" aria-label="Resume sections">
+          <div class="tabs" id="tabs">
+            <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+            <button class="tab" data-tab="experience" role="tab">Experience</button>
+            <button class="tab" data-tab="education" role="tab">Education</button>
+            <button class="tab" data-tab="projects" role="tab">Projects</button>
+            <button class="tab" data-tab="skills" role="tab">Skills</button>
+            <button class="tab" data-tab="contact" role="tab">Contact</button>
+          </div>
+
+          <div class="utility">
+            <span style="font-size:13px;color:var(--muted)">Interactive • keyboard: <strong>← →</strong></span>
+          </div>
+        </div>
+
+        <!-- Tab contents -->
+        <div id="content">
+          <!-- Overview -->
+          <section id="overview" class="resume-section" data-visible>
+            <h2 class="section-title">Overview</h2>
+            <p style="margin:0 0 12px 0;color:#132133">
+              Experienced cybersecurity engineer focused on cloud security, incident detection, and automation. I design and implement secure solutions that scale, while mentoring junior engineers and contributing to security communities.
+            </p>
+
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <div class="card" style="flex:1;min-width:220px">
+                <h3 style="margin:0 0 8px 0">Core Expertise</h3>
+                <ul style="margin:0;padding-left:18px;color:#172033">
+                  <li>Cloud Security (AWS, Azure)</li>
+                  <li>Adversary detection & SIEM integrations</li>
+                  <li>Penetration testing & threat modeling</li>
+                </ul>
+              </div>
+
+              <div class="card" style="flex:1;min-width:220px">
+                <h3 style="margin:0 0 8px 0">Certifications</h3>
+                <ul style="margin:0;padding-left:18px;color:#172033">
+                  <li>CompTIA Security+ (2024)</li>
+                  <li>Azure Fundamentals (AZ-900)</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Experience -->
+          <section id="experience" class="resume-section" hidden>
+            <h2 class="section-title">Experience</h2>
+            <div class="exp-list" id="expList" aria-live="polite">
+              <!-- Experience items generated by JS -->
+            </div>
+          </section>
+
+          <!-- Education -->
+          <section id="education" class="resume-section" hidden>
+            <h2 class="section-title">Education</h2>
+            <div>
+              <div class="exp-item">
+                <div class="exp-head">
+                  <div>
+                    <div class="exp-company">University of Illinois — B.S. Computer Science</div>
+                    <div class="exp-role">Graduated: May 2022</div>
+                  </div>
+                  <div class="exp-dates">GPA: 3.6</div>
+                </div>
+                <p class="exp-desc">Relevant coursework: Networking, Operating Systems, Cryptography. President of Cybersecurity Club (2021).</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Projects -->
+          <section id="projects" class="resume-section" hidden>
+            <h2 class="section-title">Selected Projects</h2>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+              <div style="display:flex;gap:6px;align-items:center" aria-hidden="true">
+                <label style="font-size:13px;color:var(--muted)">Filter:</label>
+                <select id="projectFilter" class="input" style="width:auto;padding:6px 8px;border-radius:8px;">
+                  <option value="all">All</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="projects-grid" id="projectsGrid" aria-live="polite">
+              <!-- Project cards injected by JS -->
+            </div>
+          </section>
+
+          <!-- Skills -->
+          <section id="skills" class="resume-section" hidden>
+            <h2 class="section-title">Skills</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+              <div class="card">
+                <h3 style="margin:0 0 10px 0">Technical</h3>
+                <div id="skillListTech" class="skill" style="display:grid;gap:12px"></div>
+              </div>
+              <div class="card">
+                <h3 style="margin:0 0 10px 0">Tools & Soft Skills</h3>
+                <div id="skillListOther" class="skill" style="display:grid;gap:12px"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Contact -->
+          <section id="contact" class="resume-section" hidden>
+            <h2 class="section-title">Contact</h2>
+            <p style="margin-top:0;color:var(--muted)">Send a short message — not actually sent (demo). Use this to copy content or to plan what to say.</p>
+            <form id="contactForm" onsubmit="event.preventDefault(); alert('Demo: form submit intercepted. Copy email from sidebar.');">
+              <div class="contact-grid">
+                <input class="input" placeholder="Your name" required />
+                <input class="input" placeholder="Your email" required />
+              </div>
+              <div style="margin-top:8px">
+                <textarea placeholder="Short message..." required></textarea>
+              </div>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="hire-btn" type="submit">Send Message</button>
+                <button class="btn" type="button" onclick="navigator.clipboard?.writeText('samuel@example.com').then(()=>alert('Email copied')); ">Copy Email</button>
+              </div>
+            </form>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- Bottom info -->
+      <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <div class="card" style="flex:1;min-width:280px">
+          <h3 style="margin:0 0 8px 0">Availability</h3>
+          <p style="margin:0;color:var(--muted)">Open to full-time roles and short-term security consulting. Available to interview on request.</p>
+        </div>
+
+        <div class="card" style="flex:1;min-width:280px">
+          <h3 style="margin:0 0 8px 0">Notes for Employers</h3>
+          <ul style="margin:0;padding-left:18px;color:#172033">
+            <li>Strong communicator and mentor</li>
+            <li>Experience deploying infra-as-code securely</li>
+            <li>Hands-on with detection engineering and incident response</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===========================
+       JavaScript (single-file)
+       =========================== -->
+  <script>
+    // Resume data model (edit this object with your own info)
+    const resumeData = {
+      profile: {
+        name: "Samuel Bissou",
+        title: "Cybersecurity Engineer",
+        email: "samuel@example.com",
+        location: "Chicago, IL",
+        summary: "Results-driven cybersecurity engineer focused on cloud security, incident detection, and automation.",
+      },
+      experience: [
+        {
+          company: "ACME Security",
+          role: "Security Engineer",
+          dates: "Jul 2023 — Present",
+          location: "Remote / Chicago, IL",
+          bullets: [
+            "Built cloud detection pipelines ingesting logs from AWS and Azure into a SIEM.",
+            "Designed and automated incident response playbooks that reduced mean time to respond by 40%.",
+            "Mentored 4 junior engineers, instituted weekly attack simulation exercises."
+          ]
+        },
+        {
+          company: "CyberWorks LLC",
+          role: "Associate Security Analyst",
+          dates: "Jun 2022 — Jun 2023",
+          location: "Chicago, IL",
+          bullets: [
+            "Performed vulnerability assessments for web applications and cloud infrastructure.",
+            "Implemented alerting for suspicious authentication patterns using Lambda and custom rules."
+          ]
+        }
+      ],
+      projects: [
+        {
+          title: "Cloud Detection Toolkit",
+          description: "Open-source set of detection templates and parsers for cloud logs (AWS/Azure).",
+          tags: ["open-source","cloud","detection"],
+          link: "#"
+        },
+        {
+          title: "Red Team Lab",
+          description: "A lab environment and docs to simulate common adversary behaviors for testing controls.",
+          tags: ["red-team","automation"],
+          link: "#"
+        },
+        {
+          title: "Portfolio Site",
+          description: "This interactive resume and portfolio (single-file demo).",
+          tags: ["portfolio","frontend"],
+          link: "#"
+        }
+      ],
+      skills: {
+        technical: [
+          {name:"Cloud Security (AWS/Azure)", level:90},
+          {name:"Detection Engineering / SIEM", level:85},
+          {name:"Python / Automation", level:82},
+          {name:"Linux / Networking", level:78}
+        ],
+        other: [
+          {name:"Communication & Mentoring", level:88},
+          {name:"Threat Modeling", level:80},
+          {name:"Infra-as-Code (Terraform)", level:72}
+        ]
+      }
+    };
+
+    // Utility: create element with attributes
+    function el(tag, attrs={}, ...children){
+      const node = document.createElement(tag);
+      for(const k in attrs){
+        if(k.startsWith('on') && typeof attrs[k] === 'function'){ node.addEventListener(k.substring(2), attrs[k]); }
+        else if(k === 'html'){ node.innerHTML = attrs[k]; }
+        else node.setAttribute(k, attrs[k]);
+      }
+      children.forEach(c => {
+        if(c == null) return;
+        node.append(typeof c === 'string' ? document.createTextNode(c) : c);
+      });
+      return node;
+    }
+
+    // Populate experience
+    const expList = document.getElementById('expList');
+    resumeData.experience.forEach((exp, idx) => {
+      const item = el('div',{class:'exp-item collapsed',tabindex:0, role:'article', 'aria-expanded':'false'});
+      const head = el('div',{class:'exp-head'});
+      const left = el('div',{},
+        el('div',{class:'exp-company'}, exp.company),
+        el('div',{class:'exp-role'}, exp.role + ' • ' + exp.location)
+      );
+      const right = el('div',{},
+        el('div',{class:'exp-dates'}, exp.dates),
+        el('button',{class:'toggle-btn', 'aria-controls':'expdesc'+idx, onclick:()=> toggleItem(item, desc)}, 'Details ', el('span',{class:'arrow'}, '›'))
+      );
+      head.append(left,right);
+      const desc = el('div',{id:'expdesc'+idx, class:'exp-desc', style:'display:none'}, '');
+      const ul = el('ul',{class:'exp-bullets'});
+      exp.bullets.forEach(b => ul.append(el('li',{}, b)));
+      desc.append(ul);
+      item.append(head, desc);
+      item.querySelector('.toggle-btn').addEventListener('click', ()=>{
+        toggleItem(item, desc);
+      });
+      item.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleItem(item, desc); }
+      });
+      expList.append(item);
+    });
+
+    function toggleItem(item, desc){
+      const expanded = item.classList.contains('expanded');
+      if(expanded){
+        item.classList.remove('expanded');
+        item.classList.add('collapsed');
+        desc.style.display = 'none';
+        item.setAttribute('aria-expanded','false');
+      } else {
+        item.classList.remove('collapsed');
+        item.classList.add('expanded');
+        desc.style.display = 'block';
+        item.setAttribute('aria-expanded','true');
+      }
+    }
+
+    // Projects
+    const projectsGrid = document.getElementById('projectsGrid');
+    const projectFilter = document.getElementById('projectFilter');
+
+    // Build tag list
+    const tagSet = new Set();
+    resumeData.projects.forEach(p => p.tags.forEach(t => tagSet.add(t)));
+    tagSet.forEach(t=>{
+      const opt = el('option', {value:t}, t);
+      projectFilter.append(opt);
+    });
+
+    function renderProjects(filter='all'){
+      projectsGrid.innerHTML = '';
+      const list = resumeData.projects.filter(p => filter === 'all' ? true : p.tags.includes(filter));
+      if(list.length === 0){
+        projectsGrid.append(el('div',{}, 'No projects match that filter.'));
+        return;
+      }
+      list.forEach(p=>{
+        const card = el('div',{class:'project-card'});
+        card.append(el('div',{class:'project-title'}, p.title));
+        card.append(el('div',{class:'project-desc'}, p.description));
+        const tagsWrap = el('div',{class:'project-tags'});
+        p.tags.forEach(t => tagsWrap.append(el('span',{class:'tag'}, t)));
+        const controls = el('div', {style:'display:flex;gap:8px;margin-top:6px'},
+          el('a',{href:p.link, onclick:(e)=>{ e.preventDefault(); alert('Open project: ' + p.title); }, class:'btn'}, 'Open'),
+          el('button',{class:'btn', onclick:()=>navigator.clipboard?.writeText(window.location.href).then(()=>alert('Link copied'))}, 'Copy Link')
+        );
+        card.append(tagsWrap, controls);
+        projectsGrid.append(card);
+      });
+    }
+    projectFilter.addEventListener('change', ()=> renderProjects(projectFilter.value));
+    renderProjects('all');
+
+    // Skills
+    function renderSkills(){
+      const tech = document.getElementById('skillListTech');
+      const other = document.getElementById('skillListOther');
+      tech.innerHTML = '';
+      other.innerHTML = '';
+      resumeData.skills.technical.forEach(s=>{
+        const row = el('div',{class:'skill'});
+        row.append(
+          el('div',{class:'skill-row'}, el('div',{class:'skill-name'}, s.name), el('div',{}, s.level + '%')),
+          el('div',{class:'skill-bar'}, el('div',{class:'skill-fill', style:'width:0%', 'data-level':s.level}))
+        );
+        tech.append(row);
+      });
+      resumeData.skills.other.forEach(s=>{
+        const row = el('div',{class:'skill'});
+        row.append(
+          el('div',{class:'skill-row'}, el('div',{class:'skill-name'}, s.name), el('div',{}, s.level + '%')),
+          el('div',{class:'skill-bar'}, el('div',{class:'skill-fill', style:'width:0%', 'data-level':s.level}))
+        );
+        other.append(row);
+      });
+    }
+    renderSkills();
+
+    // Animate skill bars when skills tab becomes visible
+    function animateSkillBars(){
+      document.querySelectorAll('.skill-fill').forEach(elm=>{
+        const target = elm.getAttribute('data-level');
+        // small timeout for nicer staggered effect
+        setTimeout(()=> elm.style.width = target + '%', 80);
+      });
+    }
+
+    // Tabs behavior
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const sections = Array.from(document.querySelectorAll('section.resume-section'));
+    function showTab(name){
+      tabs.forEach(t=> {
+        const is = t.dataset.tab === name;
+        t.classList.toggle('active', is);
+        t.setAttribute('aria-selected', is ? 'true' : 'false');
+      });
+      sections.forEach(s=>{
+        const should = s.id === name;
+        s.hidden = !should;
+        if(should){
+          s.setAttribute('data-visible','true');
+          if(name === 'skills') animateSkillBars();
+        } else s.removeAttribute('data-visible');
+      });
+      // update URL hash for deep linking
+      history.replaceState(null, '', '#' + name);
+    }
+
+    tabs.forEach(t => t.addEventListener('click', ()=> showTab(t.dataset.tab)));
+    // Support left/right arrows
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+        const idx = tabs.findIndex(t => t.classList.contains('active'));
+        let next = idx;
+        if(e.key === 'ArrowRight') next = Math.min(tabs.length-1, idx+1);
+        else next = Math.max(0, idx-1);
+        tabs[next].click();
+      }
+    });
+
+    // On load, show tab from hash if present
+    (function initFromHash(){
+      const h = location.hash.replace('#','');
+      const known = tabs.map(t=>t.dataset.tab);
+      showTab(known.includes(h) ? h : 'overview');
+    })();
+
+    // Print / Save as PDF
+    document.getElementById('printBtn').addEventListener('click', ()=> {
+      // Before printing, ensure the full document is in print-friendly state
+      const activeTab = document.querySelector('.tab.active').dataset.tab;
+      // Show all sections for print preview to capture full resume
+      sections.forEach(s => s.hidden = false);
+      window.print();
+      // After printing, restore previous tab view:
+      showTab(activeTab);
+    });
+
+    // Export resume JSON
+    document.getElementById('downloadJsonBtn').addEventListener('click', ()=> {
+      const blob = new Blob([JSON.stringify(resumeData, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (resumeData.profile.name || 'resume').toLowerCase().replace(/\s+/g,'_') + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Theme toggle (blue/green vs dark)
+    const themeToggle = document.getElementById('themeToggle');
+    let dark = false;
+    themeToggle.addEventListener('click', ()=>{
+      dark = !dark;
+      if(dark){
+        document.documentElement.style.setProperty('--bg','#071428');
+        document.documentElement.style.setProperty('--card','#071a2a');
+        document.documentElement.style.setProperty('--muted','#9fb3c9');
+        document.documentElement.style.setProperty('--primary-blue','#2288ff');
+        document.documentElement.style.setProperty('--accent-green','#29d59f');
+        document.documentElement.style.color = '#e8f6f5';
+      } else {
+        document.documentElement.style.removeProperty('--bg');
+        document.documentElement.style.removeProperty('--card');
+        document.documentElement.style.removeProperty('--muted');
+        document.documentElement.style.removeProperty('--primary-blue');
+        document.documentElement.style.removeProperty('--accent
